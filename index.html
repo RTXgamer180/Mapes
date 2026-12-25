@@ -1,113 +1,570 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mapes - Downloads</title>
-<style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: #0f0f14; color: white; min-height: 100vh; }
-  header { text-align: center; padding: 60px 20px 30px; }
-  h1 { font-size: 64px; letter-spacing: 2px; }
-  h1 span { color: #7c5cff; }
-  p.subtitle { color: #aaa; margin-top: 10px; font-size: 18px; }
-  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-  .latest { background: linear-gradient(135deg, #7c5cff, #00d4ff); border-radius: 16px; padding: 25px; margin-bottom: 30px; text-align: center; }
-  .latest h2 { font-size: 28px; margin-bottom: 15px; }
-  .card { background: #1a1a24; border: 1px solid #2a2a3a; border-radius: 12px; padding: 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .version { font-size: 22px; font-weight: bold; }
-  .file { color: #888; font-size: 14px; margin-top: 4px; }
-  .btn { background: #7c5cff; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; white-space: nowrap; }
-  .btn:hover { background: #6848e6; }
-  .btn-big { background: white; color: #111; font-size: 18px; padding: 14px 32px; display: inline-block; }
-  #status { text-align: center; color: #888; padding: 40px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapes – Play as a Mape</title>
+  <meta name="description" content="Mapes – a Gilla-style multiplayer ape game. Download the latest versions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-card: #121820;
+      --bg-card-hover: #18202b;
+      --accent: #5ce1a8;
+      --accent-dim: #3a9e74;
+      --accent-glow: rgba(92, 225, 168, 0.25);
+      --text: #e8eef5;
+      --text-muted: #8b9bb0;
+      --border: #1e2a38;
+      --danger: #ff6b6b;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* subtle grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(92, 225, 168, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 225, 168, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* ===== HERO ===== */
+    header {
+      text-align: center;
+      padding: 3.5rem 0 2.5rem;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #5ce1a8 0%, #a0f0d0 50%, #5ce1a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 40px var(--accent-glow);
+      margin-bottom: 0.4rem;
+    }
+
+    .tagline {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .tagline span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(92, 225, 168, 0.12);
+      border: 1px solid rgba(92, 225, 168, 0.35);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      margin-top: 2.5rem;
+    }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    h2::before {
+      content: '';
+      width: 4px;
+      height: 1.2em;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .about p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 60ch;
+    }
+
+    .about p + p {
+      margin-top: 0.75rem;
+    }
+
+    /* ===== DOWNLOADS ===== */
+    .downloads-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(92, 225, 168, 0.08);
+    }
+
+    .version-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .version-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .version-item:hover {
+      border-color: rgba(92, 225, 168, 0.4);
+      background: var(--bg-card-hover);
+    }
+
+    .version-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    .version-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .version-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .download-btn {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+      color: #0b0f14;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.55rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    /* states */
+    .status {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(92, 225, 168, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 0.75rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* footer */
+    footer {
+      margin-top: 3.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      opacity: 0.7;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* responsive */
+    @media (max-width: 560px) {
+      .version-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .download-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div class="logo">MAPES</div>
+      <p class="tagline">You are a <span>Mape</span>. Move with your arms. Survive.</p>
+      <div class="badge">Gilla-style • Multiplayer • Free</div>
+    </header>
 
-<header>
-  <h1>MAP<span>ES</span></h1>
-  <p class="subtitle">You are a Mape. Survive. Grow. Don't get eaten.</p>
-</header>
+    <section class="about">
+      <h2>About</h2>
+      <div class="card">
+        <p>
+          <strong>Mapes</strong> is a fast, chaotic multiplayer experience inspired by Gilla.
+          You play as a <strong>Mape</strong> — no stick locomotion, just pure arm power.
+          Push, swing, climb and leap your way through maps while trying not to get caught.
+        </p>
+        <p>
+          Download the latest builds below. New versions appear automatically when they are uploaded.
+        </p>
+      </div>
+    </section>
 
-<div class="container">
-  <div id="latest"></div>
-  <h2 style="margin-bottom:15px;">All Versions</h2>
-  <div id="list"><div id="status">Loading versions...</div></div>
-</div>
+    <section class="downloads">
+      <div class="downloads-header">
+        <h2>Downloads</h2>
+        <button class="refresh-btn" id="refreshBtn" title="Rescan for new versions">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
 
-<script>
-const APP_FOLDER = 'app/'; // your folder
+      <div class="card">
+        <div id="versionList" class="version-list">
+          <div class="status">
+            <div class="spinner"></div>
+            <div>Scanning for versions…</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-function versionNumber(v) {
-  return parseInt(v.replace(/\D/g, '')) || 0;
-}
+    <footer>
+      Mapes • Made for Mapes by Mapes<br />
+      Place builds in <code>app/v1/</code>, <code>app/v2/</code>, <code>app/v167363626/</code> etc.
+    </footer>
+  </div>
 
-async function loadVersions() {
-  let versions = [];
+  <script>
+    /**
+     * Automatic version scanner
+     * Looks inside /app/ for folders (v1, v2, v167363626, …)
+     * then looks for any .exe file inside each folder.
+     *
+     * Works best when the web server has directory listing enabled
+     * (Apache autoindex, nginx autoindex, or similar).
+     * Falls back gracefully if listing is disabled.
+     */
 
-  // 1. Try automatic directory listing
-  try {
-    const res = await fetch(APP_FOLDER);
-    if (res.ok) {
-      const html = await res.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const links = [...doc.querySelectorAll('a')];
-      
-      for (let link of links) {
-        let href = link.getAttribute('href');
-        if (!href) continue;
-        href = decodeURIComponent(href).replace(/\/$/, '').split('/').pop();
-        if (/^v\d+$/i.test(href)) {
-          versions.push({ version: href, file: null });
+    const APP_ROOT = 'app/';
+    const listEl = document.getElementById('versionList');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    async function fetchText(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    }
+
+    /** Extract hrefs that look like folders or files from a directory listing page */
+    function parseDirectoryLinks(html, baseUrl) {
+      const links = [];
+      const regex = /href=["']([^"']+)["']/gi;
+      let match;
+      while ((match = regex.exec(html)) !== null) {
+        let href = match[1];
+        // skip parent / self links
+        if (href === '../' || href === './' || href === '/' || href.startsWith('?')) continue;
+        // make absolute relative to base
+        if (!href.startsWith('http') && !href.startsWith('/')) {
+          href = baseUrl + href;
         }
+        links.push(href);
+      }
+      return [...new Set(links)];
+    }
+
+    /** Check if a path looks like a version folder */
+    function isVersionFolder(path) {
+      // extract last segment
+      const segment = path.replace(/\/$/, '').split('/').pop();
+      // accept: v1, v2, v167363626, 1.0.0, version-3, etc.
+      return /^(v?\d[\w.\-]*|version[\w.\-]*)$/i.test(segment);
+    }
+
+    /** Extract a nice version label from folder name */
+    function versionLabel(path) {
+      const segment = path.replace(/\/$/, '').split('/').pop();
+      if (/^v\d/i.test(segment)) return segment;           // v167363626
+      if (/^\d/.test(segment)) return 'v' + segment;        // 1.2.3 → v1.2.3
+      return segment;
+    }
+
+    /** Find .exe files inside a version folder */
+    async function findExes(folderUrl) {
+      try {
+        const html = await fetchText(folderUrl);
+        const links = parseDirectoryLinks(html, folderUrl.endsWith('/') ? folderUrl : folderUrl + '/');
+        return links.filter(l => /\.exe$/i.test(l));
+      } catch {
+        return [];
       }
     }
-  } catch(e) {}
 
-  // 2. Fallback to versions.json
-  if (versions.length === 0) {
-    try {
-      const res = await fetch(APP_FOLDER + 'versions.json');
-      if (res.ok) versions = await res.json();
-      // versions.json format: [{"version":"v1","file":"mapes.exe"}]
-    } catch(e) {}
-  }
+    async function scanVersions() {
+      listEl.innerHTML = `
+        <div class="status">
+          <div class="spinner"></div>
+          <div>Scanning for versions…</div>
+        </div>`;
 
-  if (versions.length === 0) {
-    document.getElementById('list').innerHTML = 
-      '<div id="status">No versions found.<br>Enable directory listing OR create app/versions.json</div>';
-    return;
-  }
+      try {
+        // 1. Try to list /app/
+        const appHtml = await fetchText(APP_ROOT);
+        const allLinks = parseDirectoryLinks(appHtml, APP_ROOT);
 
-  // Sort newest first: v167363626 > v2 > v1
-  versions.sort((a,b) => versionNumber(b.version) - versionNumber(a.version));
+        // 2. Keep only version-like folders
+        const versionFolders = allLinks
+          .filter(l => l.endsWith('/') || isVersionFolder(l))
+          .filter(isVersionFolder);
 
-  // For auto mode, we need to find the .exe name inside each folder
-  for (let v of versions) {
-    if (!v.file) {
-      v.file = await findExe(v.version);
-    }
-  }
+        if (versionFolders.length === 0) {
+          // maybe the links don't end with / – still try them
+          const candidates = allLinks.filter(isVersionFolder);
+          if (candidates.length === 0) {
+            showEmpty();
+            return;
+          }
+          versionFolders.push(...candidates);
+        }
 
-  render(versions);
-}
+        // 3. For each version folder, find .exe
+        const results = [];
+        await Promise.all(versionFolders.map(async (folder) => {
+          const folderUrl = folder.endsWith('/') ? folder : folder + '/';
+          const exes = await findExes(folderUrl);
+          if (exes.length > 0) {
+            results.push({
+              version: versionLabel(folder),
+              folder: folderUrl,
+              files: exes
+            });
+          }
+        }));
 
-async function findExe(version) {
-  try {
-    const res = await fetch(`${APP_FOLDER}${version}/`);
-    const html = await res.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    for (let link of doc.querySelectorAll('a')) {
-      let href = link.getAttribute('href');
-      if (href && href.toLowerCase().endsWith('.exe')) {
-        return decodeURIComponent(href.split('/').pop());
+        // sort newest first (try to parse numbers, otherwise alphabetical reverse)
+        results.sort((a, b) => {
+          const numA = parseInt(a.version.replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt(b.version.replace(/\D/g, ''), 10) || 0;
+          if (numA !== numB) return numB - numA;
+          return b.version.localeCompare(a.version);
+        });
+
+        if (results.length === 0) {
+          showEmpty();
+          return;
+        }
+
+        renderVersions(results);
+      } catch (err) {
+        console.warn('Directory listing failed:', err);
+        showFallback();
       }
     }
-  } catch(e) {}
-  return 'mapes.exe'; // default guess
-}
 
-function render(versions) {
-  const latest = versions[0];
-  document.getElementById('latest').inner
+    function renderVersions(results) {
+      listEl.innerHTML = results.map(v => {
+        // pick the first .exe (or the one that looks most like the game)
+        const exe = v.files[0];
+        const fileName = exe.split('/').pop();
+        return `
+          <div class="version-item">
+            <div class="version-info">
+              <div class="version-name">${escapeHtml(v.version)}</div>
+              <div class="version-meta">${escapeHtml(fileName)}</div>
+            </div>
+            <a class="download-btn" href="${escapeAttr(exe)}" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Download
+            </a>
+          </div>`;
+      }).join('');
+    }
+
+    function showEmpty() {
+      listEl.innerHTML = `
+        <div class="status">
+          No versions found yet.<br />
+          <small style="opacity:0.7">Upload a build to <code>app/v1/YourGame.exe</code> (or any v* folder) and hit Refresh.</small>
+        </div>`;
+    }
+
+    function showFallback() {
+      listEl.innerHTML = `
+        <div class="status error">
+          Could not automatically list versions.<br />
+          <small style="opacity:0.8;color:var(--text-muted)">
+            Make sure directory listing is enabled on the server for the <code>/app/</code> folder,<br />
+            or place a <code>versions.json</code> file (see instructions below).
+          </small>
+        </div>`;
+      // still try the JSON fallback
+      tryJsonManifest();
+    }
+
+    async function tryJsonManifest() {
+      try {
+        const res = await fetch('app/versions.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        // expected format: [ { "version": "v1", "file": "Mapes.exe" }, ... ]
+        // or { "versions": [ ... ] }
+        const list = Array.isArray(data) ? data : (data.versions || []);
+        if (list.length === 0) return;
+
+        const results = list.map(item => ({
+          version: item.version || item.name || 'unknown',
+          folder: `app/${item.version || item.folder}/`,
+          files: [`app/${item.version || item.folder}/${item.file || item.exe || 'Mapes.exe'}`]
+        }));
+
+        results.sort((a, b) => {
+          const numA = parseInt(a.version.replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt(b.version.replace(/\D/g, ''), 10) || 0;
+          return numB - numA;
+        });
+
+        renderVersions(results);
+      } catch {
+        // ignore – we already showed the error
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // init
+    refreshBtn.addEventListener('click', scanVersions);
+    scanVersions();
+  </script>
+</body>
+</html>
