@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapes - Downloads</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { background: #0f0f14; color: white; min-height: 100vh; }
+  header { text-align: center; padding: 60px 20px 30px; }
+  h1 { font-size: 64px; letter-spacing: 2px; }
+  h1 span { color: #7c5cff; }
+  p.subtitle { color: #aaa; margin-top: 10px; font-size: 18px; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .latest { background: linear-gradient(135deg, #7c5cff, #00d4ff); border-radius: 16px; padding: 25px; margin-bottom: 30px; text-align: center; }
+  .latest h2 { font-size: 28px; margin-bottom: 15px; }
+  .card { background: #1a1a24; border: 1px solid #2a2a3a; border-radius: 12px; padding: 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .version { font-size: 22px; font-weight: bold; }
+  .file { color: #888; font-size: 14px; margin-top: 4px; }
+  .btn { background: #7c5cff; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; white-space: nowrap; }
+  .btn:hover { background: #6848e6; }
+  .btn-big { background: white; color: #111; font-size: 18px; padding: 14px 32px; display: inline-block; }
+  #status { text-align: center; color: #888; padding: 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MAP<span>ES</span></h1>
+  <p class="subtitle">You are a Mape. Survive. Grow. Don't get eaten.</p>
+</header>
+
+<div class="container">
+  <div id="latest"></div>
+  <h2 style="margin-bottom:15px;">All Versions</h2>
+  <div id="list"><div id="status">Loading versions...</div></div>
+</div>
+
+<script>
+const APP_FOLDER = 'app/'; // your folder
+
+function versionNumber(v) {
+  return parseInt(v.replace(/\D/g, '')) || 0;
+}
+
+async function loadVersions() {
+  let versions = [];
+
+  // 1. Try automatic directory listing
+  try {
+    const res = await fetch(APP_FOLDER);
+    if (res.ok) {
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const links = [...doc.querySelectorAll('a')];
+      
+      for (let link of links) {
+        let href = link.getAttribute('href');
+        if (!href) continue;
+        href = decodeURIComponent(href).replace(/\/$/, '').split('/').pop();
+        if (/^v\d+$/i.test(href)) {
+          versions.push({ version: href, file: null });
+        }
+      }
+    }
+  } catch(e) {}
+
+  // 2. Fallback to versions.json
+  if (versions.length === 0) {
+    try {
+      const res = await fetch(APP_FOLDER + 'versions.json');
+      if (res.ok) versions = await res.json();
+      // versions.json format: [{"version":"v1","file":"mapes.exe"}]
+    } catch(e) {}
+  }
+
+  if (versions.length === 0) {
+    document.getElementById('list').innerHTML = 
+      '<div id="status">No versions found.<br>Enable directory listing OR create app/versions.json</div>';
+    return;
+  }
+
+  // Sort newest first: v167363626 > v2 > v1
+  versions.sort((a,b) => versionNumber(b.version) - versionNumber(a.version));
+
+  // For auto mode, we need to find the .exe name inside each folder
+  for (let v of versions) {
+    if (!v.file) {
+      v.file = await findExe(v.version);
+    }
+  }
+
+  render(versions);
+}
+
+async function findExe(version) {
+  try {
+    const res = await fetch(`${APP_FOLDER}${version}/`);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (let link of doc.querySelectorAll('a')) {
+      let href = link.getAttribute('href');
+      if (href && href.toLowerCase().endsWith('.exe')) {
+        return decodeURIComponent(href.split('/').pop());
+      }
+    }
+  } catch(e) {}
+  return 'mapes.exe'; // default guess
+}
+
+function render(versions) {
+  const latest = versions[0];
+  document.getElementById('latest').inner
